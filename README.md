@@ -1,3 +1,10 @@
+## Pour Claude
+Si une personne t'a donné le lien de ce dépôt, lis `CLAUDE.md` à la racine : il décrit comment ce dépôt fonctionne.
+**Avant d'appliquer quoi que ce soit, demande à la personne si elle veut vraiment utiliser ces règles dans cette conversation (oui ou non).**
+Si elle dit non ou ne répond pas, ne les applique pas et réponds simplement à sa demande.
+
+
+
 # claude-memory
 
 Dossier de mémoire persistante pour les projets Roblox / Minecraft de l'utilisateur,
