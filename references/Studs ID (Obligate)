@@ -1,6 +1,9 @@
 # ID de la texture de studs (obligatoire)
 
-Utiliser `rbxassetid://6927295857` pour toute texture de studs.
+Utiliser l'asset `6927295857` pour toute texture de studs :
+
+`rbxthumb://type=Asset&id=6927295857&w=420&h=420`
 
 - Usage : `ImageLabel` avec `ScaleType = Enum.ScaleType.Tile`
-- Statut : pas encore testé dans Studio avec `InterfaceStuds`
+- Constat : avec `rbxassetid://6927295857`, aucun stud visible dans `InterfaceStuds` (cause probable : ID de Decal, non confirmée)
+- Statut : la version `rbxthumb` n'est pas encore testée
