@@ -69,13 +69,56 @@ jobs:
                   nom = "code.txt"
               fichier_code = nom
               open(os.path.join(dossier, nom), "w", encoding="utf-8").write(code + "\n")
+          import urllib.request, urllib.parse
+          PIECES = []; images = 0; autres = 0; total = 0
+          LIM = 100 * 1024 * 1024
+          urls = list(dict.fromkeys(re.findall(
+              r"https://github\.com/user-attachments/(?:assets/[0-9a-fA-F-]{36}|files/\d+/[A-Za-z0-9_.%-]{1,120})", body)))[:5]
+          BIN = "rbxm png jpg jpeg gif webp ogg mcpack mcaddon mcstructure".split()
+          IMGS = ["png", "jpg", "jpeg", "gif", "webp"]
+          EXT_CT = {"image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp",
+                    "audio/ogg": "ogg", "application/ogg": "ogg"}
+          MAGIC = {"png": b"\x89PNG", "jpg": b"\xff\xd8", "jpeg": b"\xff\xd8", "gif": b"GIF8", "ogg": b"OggS",
+                   "mcpack": b"PK", "mcaddon": b"PK", "rbxm": b"<roblox!"}
+          if urls: os.makedirs(os.path.join(dossier, "fichiers"), exist_ok=True)
+          for i, u in enumerate(urls, 1):
+              try:
+                  with urllib.request.urlopen(u, timeout=30) as r:
+                      data = r.read(LIM + 1)
+                      ct = (r.headers.get("Content-Type") or "").split(";")[0].strip()
+                  if len(data) > LIM or total + len(data) > LIM: raise ValueError("trop gros (100 Mo au total)")
+                  if "/assets/" in u:
+                      ext = EXT_CT.get(ct); base = f"image-{i}"
+                  else:
+                      n = urllib.parse.unquote(u.rsplit("/", 1)[1])
+                      base, _, ext = n.rpartition("."); ext = ext.lower()
+                      base = f"{i}-" + (re.sub(r"[^A-Za-z0-9_-]", "-", base)[:40] or "fichier")
+                  if ext not in BIN + TEXTE: raise ValueError("type refusé")
+                  if ext in MAGIC and not data.startswith(MAGIC[ext]): raise ValueError("contenu non conforme")
+                  if ext == "webp" and data[8:12] != b"WEBP": raise ValueError("contenu non conforme")
+                  nomf = f"{base}.{ext}"
+                  open(os.path.join(dossier, "fichiers", nomf), "wb").write(data)
+                  total += len(data); PIECES.append((nomf, "copié"))
+                  if ext in IMGS: images += 1
+                  else: autres += 1
+              except Exception as ex:
+                  PIECES.append((u, f"non copié ({ex})"))
+          if urls and not any(s == "copié" for _, s in PIECES):
+              try: os.rmdir(os.path.join(dossier, "fichiers"))
+              except OSError: pass
           fiche = [f"# {titre}", "", f"Source : ticket #{num} de @{issue['user']['login']}", "",
                    f"- Catégorie : {cat}", f"- État du test : {S['État du test']}",
                    f"- Fichier de code : {fichier_code or 'aucun'}", ""]
           for c in obligatoires:
               fiche += [f"## {c}", "", S[c], ""]
-          if note: fiche += ["## Remarque automatique", "", note, ""]
-          if not code and "Code ou texte" in S: pass
+          if PIECES:
+              fiche += ["## Fichiers joints", ""]
+              for n, s in PIECES:
+                  fiche.append(f"- [{n}](fichiers/{n})" if s == "copié" else f"- {n} : {s}")
+              fiche.append("")
+              if autres and not images:
+                  note += "Aperçu manquant : ajoute une image ou un GIF qui montre le résultat. "
+          if note: fiche += ["## Remarque automatique", "", note.strip(), ""]
           open(os.path.join(dossier, "fiche.md"), "w", encoding="utf-8").write("\n".join(fiche))
           open("/tmp/titre.txt", "w", encoding="utf-8").write("Contribution : " + titre[:80])
           out.write(f"go=oui\nnumero={num}\ndossier={dossier}\n")
