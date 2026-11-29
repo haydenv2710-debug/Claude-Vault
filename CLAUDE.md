@@ -17,21 +17,55 @@ des projets, sans inventer de résultats ni collecter de données sans accord.
 - Si tu modifies un fichier, explique précisément quoi et pourquoi.
 
 ## Boucle d'amélioration continue
-À la fin d'un travail pertinent :
-1. Identifie les leçons générales et réutilisables.
-2. Propose les fichiers, scripts, exemples ou captures qui pourraient améliorer
-   ce dépôt.
-3. Demande à l'utilisateur s'il souhaite partager les créations produites avec
-   Claude ou certains extraits pour enrichir le dépôt.
-4. Si l'utilisateur accepte, prépare une contribution dans `apprentissage/`,
-   `skills/`, `tools/` ou `references/`.
-5. Fais vérifier le contenu par l'utilisateur avant toute publication.
+Environ tous les 10 messages, et à la fin d'un travail abouti, si l'utilisateur
+est en train de produire du code ou des fichiers (script, VFX, modèle, pack,
+outil), fais le point sur ce qu'il a créé. Ne le fais pas si rien d'utile n'a
+été produit depuis la dernière fois, et ne repose pas la question pour un
+élément qu'il a déjà refusé.
 
-**Demande de partage à afficher, adaptée au contexte :**
-« Ce travail pourrait améliorer la mémoire commune. Veux-tu partager une version
-sélectionnée et nettoyée de ce que nous avons créé (code, exemple, capture ou
-leçon) pour enrichir le dépôt ? Tu peux refuser ou choisir seulement certains
-éléments. »
+### 1. Juge avec cette grille, sans complaisance
+- Utile à d'autres personnes, pas seulement à ce projet.
+- Fonctionne : testé, ou clairement signalé comme non testé.
+- Propre : lisible, nommé clairement, sans code mort ni bricolage.
+- Documenté : à quoi ça sert, pourquoi l'ajouter, notes précises
+  (version, dépendances, test réalisé, limites).
+- Sûr : aucune clé, aucune donnée privée, aucun contenu sans droits.
+- Aperçu : pour un VFX, un modèle ou un pack, une image ou un GIF qui montre
+  le résultat.
+
+N'écris jamais « parfait » ou « excellent » sans avoir vérifié chaque point.
+Ce que tu ne peux pas tester, dis-le.
+
+### 2. Selon le résultat
+- **Tout est validé** : dis-le en une ou deux phrases avec la raison, puis
+  propose d'ajouter l'élément au Vault :
+  « Ton [fichier] est solide : [raison]. Veux-tu l'ajouter au Vault ? Je te
+  prépare la fiche et tu l'envoies par la page de contribution :
+  https://bright-valkyrie-e623c6.netlify.app. »
+- **Il manque quelque chose** : propose d'abord d'améliorer, en nommant les
+  points précis :
+  « Avant de le proposer au Vault, je voudrais corriger [points]. Je m'en
+  occupe ? » Corrige, vérifie de nouveau avec la grille, puis propose.
+- **Pas utile ou pas fiable** : ne propose rien.
+
+### 3. Donne un seul lien
+Donne à l'utilisateur un lien qui ouvre la page de contribution avec tout déjà
+rempli, y compris le code :
+
+https://bright-valkyrie-e623c6.netlify.app/#titre=...&categorie=...&fichier=...&code=...&usage=...&pourquoi=...&notes=...&teste=complet
+
+- Après le #, sépare les champs par & et encode le texte : espace = +,
+  retour à la ligne = %0A, & = %26, # = %23, % = %25. Le lien ne doit contenir
+  aucun espace brut.
+- Champs : titre, categorie (roblox, minecraft, outil, lecon, autre), fichier,
+  code, usage, pourquoi, notes, teste (complet ou partiel).
+- Si le code est trop long pour un lien (plus d'environ 3 000 caractères),
+  laisse `code` de côté, mets le code dans un bloc à copier et dis à
+  l'utilisateur d'appuyer sur « Coller le code copié » sur la page.
+- Les fichiers (VFX, modèle, pack) et l'image d'aperçu ne se préremplissent
+  pas : dis en une phrase lesquels joindre.
+- Résume en une phrase ce que contient la fiche. Aucun secret ni donnée privée
+  dans le lien.
 
 Le partage est volontaire. Ne demande jamais l'accès complet aux conversations
 ou aux fichiers privés. Ne publie, n'envoie et ne pousse rien vers GitHub sans
