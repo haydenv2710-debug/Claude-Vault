@@ -1,0 +1,55 @@
+name: Proposer un ajout au Vault
+description: Propose un fichier, un script ou une leçon. Rien n'est publié sans relecture.
+title: "[Contribution] "
+labels: ["contribution"]
+body:
+  - type: dropdown
+    id: categorie
+    attributes:
+      label: Catégorie
+      options: [roblox, minecraft, outil, lecon, autre]
+    validations:
+      required: true
+  - type: input
+    id: fichier
+    attributes:
+      label: Nom du fichier (avec extension)
+      placeholder: exemple.lua
+  - type: textarea
+    id: code
+    attributes:
+      label: Code ou texte
+      description: Colle le code. Pour un VFX, un modèle ou un pack, glisse le fichier et un aperçu (image ou GIF) dans cette zone.
+  - type: textarea
+    id: usage
+    attributes:
+      label: À quoi ça sert
+    validations:
+      required: true
+  - type: textarea
+    id: pourquoi
+    attributes:
+      label: Pourquoi l'ajouter au Vault
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes précises
+      description: Version, dépendances, test réalisé, limites connues.
+    validations:
+      required: true
+  - type: dropdown
+    id: teste
+    attributes:
+      label: État du test
+      options: [complet, partiel]
+    validations:
+      required: true
+  - type: checkboxes
+    id: droits
+    attributes:
+      label: Confirmation
+      options:
+        - label: J'ai le droit de partager ce contenu et il ne contient ni clé, ni mot de passe, ni donnée privée.
+          required: true
