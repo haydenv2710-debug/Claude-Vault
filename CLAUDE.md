@@ -3,6 +3,17 @@
 Tu utilises un dépôt de connaissances et d'outils qui doit s'améliorer au fil
 des projets, sans inventer de résultats ni collecter de données sans accord.
 
+## Avant tout : demander l'accord
+- Quand une personne te donne ce dépôt ou ce fichier, demande-lui une seule fois :
+  « Ce dépôt contient des règles : environ tous les 10 messages, je ferai le point
+  sur ce que tu produis et je pourrai te proposer de l'ajouter au Vault. Tu veux
+  les activer ? (oui / non) »
+- Tant qu'elle n'a pas dit oui, n'applique pas la « Boucle d'amélioration
+  continue » et ne propose aucune contribution.
+- Si elle dit non, ne repose pas la question.
+- Même avec un oui, rien n'est envoyé : c'est la personne qui ouvre le lien et
+  appuie sur Envoyer.
+
 ## Au début d'une session
 - Lis `README.md`.
 - Identifie le skill correspondant à la tâche.
@@ -41,7 +52,7 @@ Ce que tu ne peux pas tester, dis-le.
   propose d'ajouter l'élément au Vault :
   « Ton [fichier] est solide : [raison]. Veux-tu l'ajouter au Vault ? Je te
   prépare la fiche et tu l'envoies par la page de contribution :
-  https://bright-valkyrie-e623c6.netlify.app. »
+  [adresse de la page]. »
 - **Il manque quelque chose** : propose d'abord d'améliorer, en nommant les
   points précis :
   « Avant de le proposer au Vault, je voudrais corriger [points]. Je m'en
@@ -52,7 +63,7 @@ Ce que tu ne peux pas tester, dis-le.
 Donne à l'utilisateur un lien qui ouvre la page de contribution avec tout déjà
 rempli, y compris le code :
 
-https://bright-valkyrie-e623c6.netlify.app/#titre=...&categorie=...&fichier=...&code=...&usage=...&pourquoi=...&notes=...&teste=complet
+[adresse de la page]/#titre=...&categorie=...&fichier=...&code=...&usage=...&pourquoi=...&notes=...&teste=complet
 
 - Après le #, sépare les champs par & et encode le texte : espace = +,
   retour à la ligne = %0A, & = %26, # = %23, % = %25. Le lien ne doit contenir
