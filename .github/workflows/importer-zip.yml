@@ -1,0 +1,83 @@
+# Import automatique : dépose un .zip à la racine du dépôt (Add file → Upload files)
+# et ce workflow le range, puis ouvre une Pull Request à relire. Rien n'est fusionné tout seul.
+name: Importer un zip
+
+on:
+  push:
+    paths: ["*.zip"]
+    branches-ignore: ["auto/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dézipper et ranger
+        id: ranger
+        run: |
+          python3 - <<'PY'
+          import zipfile, glob, os, shutil, sys, re
+          zips = sorted(glob.glob("*.zip"))
+          if not zips:
+              print("Aucun zip"); open(os.environ["GITHUB_OUTPUT"], "a").write("trouve=non\n"); sys.exit(0)
+          tmp = "/tmp/import"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+          for z in zips:
+              with zipfile.ZipFile(z) as zf:
+                  for m in zf.infolist():            # protection « zip slip »
+                      dest = os.path.realpath(os.path.join(tmp, m.filename))
+                      if not dest.startswith(os.path.realpath(tmp) + os.sep):
+                          sys.exit(f"Chemin dangereux refusé : {m.filename}")
+                  zf.extractall(tmp)
+          # Le zip contient un dossier racine (ex. vault-contribution/)
+          entrees = os.listdir(tmp)
+          racine = os.path.join(tmp, entrees[0]) if len(entrees) == 1 and os.path.isdir(os.path.join(tmp, entrees[0])) else tmp
+          # 1) La charte va à la racine du dépôt
+          charte = os.path.join(racine, "CHARTE-QUALITE.md")
+          if os.path.exists(charte):
+              shutil.copy(charte, "CHARTE-QUALITE.md")
+          # 2) Le reste va dans contribution-site/
+          cible = "contribution-site"
+          os.makedirs(cible, exist_ok=True)
+          for nom in os.listdir(racine):
+              if nom == "CHARTE-QUALITE.md": continue
+              src, dst = os.path.join(racine, nom), os.path.join(cible, nom)
+              if os.path.isdir(src):
+                  shutil.copytree(src, dst, dirs_exist_ok=True)
+              else:
+                  shutil.copy(src, dst)
+          # 3) Ajoute la section « Pour Claude » à CLAUDE.md (une seule fois)
+          MARQUE = "<!-- charte-qualite -->"
+          if os.path.exists(charte) and os.path.exists("CLAUDE.md"):
+              txt = open(charte, encoding="utf-8").read()
+              m = re.search(r"## Pour Claude[^\n]*\n(.*?)(?=\n## |\Z)", txt, re.S)
+              claude = open("CLAUDE.md", encoding="utf-8").read()
+              if m and MARQUE not in claude:
+                  with open("CLAUDE.md", "a", encoding="utf-8") as f:
+                      f.write(f"\n\n{MARQUE}\n## Charte qualité (contributions)\n{m.group(1).strip()}\n")
+          # 4) Supprime le zip du dépôt
+          for z in zips: os.remove(z)
+          open(os.environ["GITHUB_OUTPUT"], "a").write("trouve=oui\n")
+          PY
+
+      - name: Ouvrir la Pull Request
+        if: steps.ranger.outputs.trouve == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "Rien à changer"; exit 0; fi
+          branche="auto/import-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branche"
+          git add -A
+          git commit -m "Import automatique du zip de contribution"
+          git push origin "$branche"
+          gh pr create --base "${{ github.event.repository.default_branch }}" --head "$branche" \
+            --title "Import automatique du zip" \
+            --body "Fichiers rangés automatiquement : CHARTE-QUALITE.md à la racine, le reste dans contribution-site/, section « Charte qualité » ajoutée à CLAUDE.md. À relire avant de fusionner."
