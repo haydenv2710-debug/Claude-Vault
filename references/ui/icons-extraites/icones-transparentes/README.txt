@@ -1,0 +1,1 @@
+Re-exported individual icon PNGs. Original RGB artwork is preserved; only background transparency and crop boundaries are applied. Source sheets: sheet_01 to sheet_04 and free_icons.

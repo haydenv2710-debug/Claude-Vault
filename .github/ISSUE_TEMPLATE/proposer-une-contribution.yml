@@ -1,0 +1,40 @@
+name: Proposer une connaissance
+description: Partager volontairement une méthode, un exemple, un outil ou une correction.
+title: "[Contribution] "
+labels: ["contribution"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ne partage rien de privé. N'ajoute pas de mot de passe, clé API, données personnelles ou fichiers dont tu ne possèdes pas les droits.
+        Une proposition ne sera publiée qu'après vérification et acceptation.
+  - type: input
+    id: topic
+    attributes:
+      label: Sujet
+      placeholder: Exemple : méthode Roblox Studio / Luau
+    validations:
+      required: true
+  - type: textarea
+    id: lesson
+    attributes:
+      label: Leçon ou amélioration
+      description: Explique le problème, la méthode et le résultat.
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Tests et limites
+      description: Qu'as-tu testé ? Qu'est-ce qui reste à vérifier ?
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Autorisation de partage
+      options:
+        - label: Je confirme que je peux partager ce contenu et que je souhaite le proposer publiquement sous la licence du dépôt.
+          required: true
+        - label: J'ai retiré les données personnelles, secrets et informations confidentielles.
+          required: true
