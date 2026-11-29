@@ -53,3 +53,12 @@ traités séparément.
   sans consentement explicite.
 - Ne prétends jamais que le dépôt s'est amélioré si aucun changement n'a été
   vérifié et accepté.
+
+
+<!-- charte-qualite -->
+## Charte qualité (contributions)
+- Ne propose une contribution que si elle est utile au-delà du projet en cours et que tu l’as vérifiée.
+- Pour chaque proposition, rédige : à quoi ça sert, pourquoi l’ajouter, des notes précises (version, dépendances, test réalisé, limites).
+- Si tu n’as pas pu tester quelque chose, dis-le clairement dans les notes au lieu de l’affirmer.
+- Ne propose jamais de code laid, bricolé ou redondant : dans le doute, ne propose rien.
+- Fais relire la proposition à l’utilisateur avant tout envoi.
