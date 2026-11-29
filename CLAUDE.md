@@ -51,8 +51,7 @@ Ce que tu ne peux pas tester, dis-le.
 - **Tout est validé** : dis-le en une ou deux phrases avec la raison, puis
   propose d'ajouter l'élément au Vault :
   « Ton [fichier] est solide : [raison]. Veux-tu l'ajouter au Vault ? Je te
-  prépare la fiche et tu l'envoies par la page de contribution :
-  [adresse de la page]. »
+  prépare la fiche et tu l'envoies avec ce lien : [lien du formulaire]. »
 - **Il manque quelque chose** : propose d'abord d'améliorer, en nommant les
   points précis :
   « Avant de le proposer au Vault, je voudrais corriger [points]. Je m'en
@@ -60,23 +59,43 @@ Ce que tu ne peux pas tester, dis-le.
 - **Pas utile ou pas fiable** : ne propose rien.
 
 ### 3. Donne un seul lien
-Donne à l'utilisateur un lien qui ouvre la page de contribution avec tout déjà
-rempli, y compris le code :
+Donne à l'utilisateur un lien qui ouvre le formulaire GitHub de contribution avec
+tout déjà rempli, y compris le code :
 
-[adresse de la page]/#titre=...&categorie=...&fichier=...&code=...&usage=...&pourquoi=...&notes=...&teste=complet
+https://github.com/haydenv2710-debug/Claude-Vault/issues/new?template=contribution.yml&title=...&categorie=...&fichier=...&code=...&usage=...&pourquoi=...&notes=...&teste=complet
 
-- Après le #, sépare les champs par & et encode le texte : espace = +,
-  retour à la ligne = %0A, & = %26, # = %23, % = %25. Le lien ne doit contenir
-  aucun espace brut.
-- Champs : titre, categorie (roblox, minecraft, outil, lecon, autre), fichier,
+- Sépare les champs par & et encode le texte : espace = %20, retour à la ligne
+  = %0A, & = %26, # = %23, % = %25. Le lien ne doit contenir aucun espace brut.
+- Champs : title, categorie (roblox, minecraft, outil, lecon, autre), fichier,
   code, usage, pourquoi, notes, teste (complet ou partiel).
+- Le préremplissage par lien n'a pas été testé sur GitHub : si un champ arrive
+  vide, dis-le à l'utilisateur et donne le texte à coller.
 - Si le code est trop long pour un lien (plus d'environ 3 000 caractères),
   laisse `code` de côté, mets le code dans un bloc à copier et dis à
-  l'utilisateur d'appuyer sur « Coller le code copié » sur la page.
+  l'utilisateur de le coller dans le champ « Code ou texte » du formulaire.
 - Les fichiers (VFX, modèle, pack) et l'image d'aperçu ne se préremplissent
-  pas : dis en une phrase lesquels joindre.
-- Résume en une phrase ce que contient la fiche. Aucun secret ni donnée privée
+  pas : dis en une phrase lesquels glisser dans le champ « Code ou texte ».
+- La case de confirmation des droits reste à cocher par la personne.
+- Le ticket est public si le dépôt est public. Aucun secret ni donnée privée
   dans le lien.
+- Résume en une phrase ce que contient la fiche.
+
+### 4. Selon l'endroit où tu tournes
+- **Chat sans accès au dépôt** : donne le lien (section 3). Pour chaque fichier
+  ou image, fournis-le en pièce à télécharger et dis en une phrase dans quel
+  champ le glisser. N'affirme jamais que c'est envoyé.
+- **Session avec accès en écriture au dépôt** (outil pour ajouter un dépôt, git,
+  gh) : demande d'abord un accord explicite (« Je mets ces fichiers dans une
+  branche et j'ouvre une Pull Request ? oui / non »). Si oui :
+  - crée la branche `contrib/<titre>` (jamais de poussée directe sur `main`) ;
+  - range le tout dans `contributions/<catégorie>/<titre>/` : `fiche.md`, le
+    code et `fichiers/` (image ou GIF d'aperçu compris) ;
+  - lance `python tools/valider_depot.py` et `python tools/mettre_a_jour_index.py` ;
+    si l'un échoue, dis-le au lieu de le contourner ;
+  - ouvre la Pull Request avec un résumé, sans la fusionner.
+- Si l'accès en écriture est refusé ou absent, reviens au premier cas.
+- Dans les deux cas, dis exactement ce qui a été fait et ce qui reste à faire
+  par la personne.
 
 Le partage est volontaire. Ne demande jamais l'accès complet aux conversations
 ou aux fichiers privés. Ne publie, n'envoie et ne pousse rien vers GitHub sans
