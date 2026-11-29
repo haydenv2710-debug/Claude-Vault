@@ -1,0 +1,107 @@
+# Quand un ticket « Proposer un ajout au Vault » est ouvert par le propriétaire ou un collaborateur,
+# ce workflow range son contenu dans contributions/ et ouvre une Pull Request à relire.
+# Rien n'est fusionné tout seul. Le contenu du ticket n'est jamais exécuté.
+name: Ticket vers Pull Request
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  convertir:
+    if: contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lire le ticket et écrire les fichiers
+        id: lire
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, unicodedata
+          ev = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          issue = ev["issue"]; body = issue.get("body") or ""
+          out = open(os.environ["GITHUB_OUTPUT"], "a")
+          def stop(commentaire=None):
+              out.write("go=non\n")
+              if commentaire:
+                  open("/tmp/commentaire.txt", "w", encoding="utf-8").write(commentaire)
+                  out.write("commenter=oui\n")
+              sys.exit(0)
+          S = dict(re.findall(r"### (.+?)\n\n(.*?)(?=\n### |\Z)", body, re.S))
+          S = {k.strip(): (v.strip() if v.strip() != "_No response_" else "") for k, v in S.items()}
+          if "Catégorie" not in S or "État du test" not in S:
+              stop()  # pas un ticket de contribution
+          obligatoires = ["À quoi ça sert", "Pourquoi l'ajouter au Vault", "Notes précises"]
+          manque = [c for c in obligatoires if not S.get(c)]
+          if manque:
+              stop("Pas de Pull Request : champs vides : " + ", ".join(manque) + ".")
+          SECRETS = [r"ghp_[A-Za-z0-9]{20,}", r"github_pat_[A-Za-z0-9_]{20,}", r"sk-[A-Za-z0-9_-]{20,}",
+                     r"AKIA[0-9A-Z]{16}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+                     r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*[\"'][^\"']{8,}[\"']"]
+          if any(re.search(p, body) for p in SECRETS):
+              stop("Pas de Pull Request : le ticket semble contenir une clé ou un mot de passe. "
+                   "Modifie le ticket pour l'enlever et révoque cette clé.")
+          cats = ["roblox", "minecraft", "outil", "lecon", "autre"]
+          cat = S["Catégorie"] if S["Catégorie"] in cats else "autre"
+          titre = (issue.get("title") or "").replace("[Contribution]", "").strip() or "contribution"
+          slug = unicodedata.normalize("NFD", titre.lower()).encode("ascii", "ignore").decode()
+          slug = re.sub(r"[^a-z0-9]+", "-", slug).strip("-")[:40] or "contribution"
+          num = issue["number"]
+          dossier = f"contributions/{cat}/{slug}-{num}"
+          os.makedirs(dossier, exist_ok=True)
+          code = S.get("Code ou texte", "")
+          m = re.match(r"^```[^\n]*\n(.*)\n```$", code, re.S)
+          if m: code = m.group(1)
+          TEXTE = "lua luau js ts py json mcfunction md txt html css yml yaml toml java kt cs csv".split()
+          nom = S.get("Nom du fichier (avec extension)", "")
+          valide = re.match(r"^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,59}$", nom) and "." in nom and nom.rsplit(".", 1)[1].lower() in TEXTE
+          note = ""
+          fichier_code = None
+          if code:
+              if not valide:
+                  if nom: note = f"Nom de fichier refusé ({nom[:40]}), remplacé par code.txt. "
+                  nom = "code.txt"
+              fichier_code = nom
+              open(os.path.join(dossier, nom), "w", encoding="utf-8").write(code + "\n")
+          fiche = [f"# {titre}", "", f"Source : ticket #{num} de @{issue['user']['login']}", "",
+                   f"- Catégorie : {cat}", f"- État du test : {S['État du test']}",
+                   f"- Fichier de code : {fichier_code or 'aucun'}", ""]
+          for c in obligatoires:
+              fiche += [f"## {c}", "", S[c], ""]
+          if note: fiche += ["## Remarque automatique", "", note, ""]
+          if not code and "Code ou texte" in S: pass
+          open(os.path.join(dossier, "fiche.md"), "w", encoding="utf-8").write("\n".join(fiche))
+          open("/tmp/titre.txt", "w", encoding="utf-8").write("Contribution : " + titre[:80])
+          out.write(f"go=oui\nnumero={num}\ndossier={dossier}\n")
+          PY
+
+      - name: Ouvrir la Pull Request
+        if: steps.lire.outputs.go == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUM: ${{ steps.lire.outputs.numero }}
+          DOSSIER: ${{ steps.lire.outputs.dossier }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "contrib/ticket-$NUM"
+          git add "$DOSSIER"
+          git commit -m "Contribution du ticket #$NUM"
+          git push origin "contrib/ticket-$NUM"
+          url=$(gh pr create --base "${{ github.event.repository.default_branch }}" --head "contrib/ticket-$NUM" \
+            --title "$(cat /tmp/titre.txt)" \
+            --body "Créée automatiquement depuis le ticket #$NUM. À relire avant de fusionner. Closes #$NUM")
+          gh issue comment "$NUM" --body "Pull Request créée : $url"
+
+      - name: Répondre sur le ticket
+        if: steps.lire.outputs.commenter == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUM: ${{ github.event.issue.number }}
+        run: gh issue comment "$NUM" --body-file /tmp/commentaire.txt
